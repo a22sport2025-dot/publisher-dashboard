@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdPlatform - For Publishers</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background: #f8f9fa; color: #333; font-size: 13px; }
+
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px; background: #fff; border-right: 1px solid #e5e7eb;
+      display: flex; flex-direction: column; justify-content: space-between;
+      flex-shrink: 0; transition: width 0.2s ease;
+    }
+    .sidebar.collapsed { width: 68px; }
+    .sidebar.collapsed .hide-text,
+    .sidebar.collapsed .logo-text,
+    .sidebar.collapsed .menu-label,
+    .sidebar.collapsed .nav-item span,
+    .sidebar.collapsed .sidebar-footer { display: none; }
+    .sidebar.collapsed .hide-btn { justify-content: center; }
+    .sidebar.collapsed .hide-arrow { transform: rotate(180deg); }
+
+    .logo-box {
+      padding: 15px 18px; border-bottom: 1px solid #f0f0f0;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-mark {
+      width: 30px; height: 30px; background: #e64a19; color: #fff; flex-shrink: 0;
+      font-weight: 800; border-radius: 4px; display: grid; place-items: center; font-size: 16px;
+    }
+    .logo-text strong { display: block; font-size: 15px; letter-spacing: 0.4px; color: #222; }
+    .logo-text span { font-size: 11px; color: #777; }
+
+    .hide-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; font-size: 10px; font-weight: 600; color: #666;
+      letter-spacing: 0.5px; cursor: pointer; user-select: none;
+    }
+    .hide-btn:hover { background: #fafafa; }
+    .hide-arrow { font-size: 14px; transition: transform 0.2s; }
+
+    .menu-section { padding: 4px 0; }
+    .menu-label {
+      padding: 10px 18px 5px; font-size: 10px; color: #999;
+      text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 9px 18px;
+      color: #444; cursor: pointer; text-decoration: none; transition: 0.15s;
+      font-size: 13px;
+    }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; stroke: #666; fill: none; stroke-width: 1.8; }
+    .nav-item:hover { background: #f5f6f8; }
+    .nav-item.active {
+      background: #f3f4f6; font-weight: 600; color: #111;
+    }
+    .nav-item.active svg { stroke: #e64a19; }
+
+    .divider { border-top: 1px solid #e5e7eb; margin: 8px 0; }
+
+    .sidebar-footer {
+      padding: 14px 18px; font-size: 10.5px; color: #777;
+      border-top: 1px solid #eee; line-height: 1.7;
+    }
+    .sidebar-footer a {
+      display: inline-block; color: #555; text-decoration: underline dotted;
+    }
+
+    /* Main area */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    /* Topbar */
+    .topbar {
+      height: 58px; background: #fff; border-bottom: 1px solid #e5e7eb;
+      display: flex; align-items: center; justify-content: flex-end; gap: 20px; padding: 0 24px;
+    }
+    .btn-outline {
+      border: 1px solid #333; background: #fff; color: #222; padding: 6px 14px;
+      font-size: 11px; font-weight: 600; border-radius: 3px; cursor: pointer;
+    }
+    .btn-green {
+      background: #5cb85c; color: #fff; border: none; padding: 8px 16px;
+      font-size: 12px; font-weight: 600; border-radius: 3px; cursor: pointer;
+    }
+    .btn-green:hover { background: #4cae4c; }
+    .btn-dark {
+      background: #222; color: #fff; border: none; padding: 8px 18px;
+      font-size: 12px; font-weight: 600; border-radius: 3px; cursor: pointer;
+    }
+    .balance { font-size: 13px; color: #555; }
+    .balance strong { color: #111; }
+    .user-pill { display: flex; align-items: center; gap: 8px; }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%; background: #c0392b; color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 12px;
+    }
+
+    /* Content */
+    .content { padding: 24px 30px; }
+    .page-title { font-size: 18px; font-weight: 600; margin-bottom: 18px; color: #222; }
+    .card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 4px;
+      padding: 20px; margin-bottom: 20px;
+    }
+
+    .tabs { display: flex; border-bottom: 1px solid #e5e7eb; margin-bottom: 20px; }
+    .tab { padding: 10px 20px; cursor: pointer; font-weight: 600; color: #666; font-size: 12px; }
+    .tab.active { color: #5cb85c; border-bottom: 2px solid #5cb85c; }
+
+    .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .field label { display: block; font-size: 11px; color: #777; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 3px; background: #fff;
+    }
+
+    .group-bar { display: flex; flex-wrap: wrap; margin: 14px 0 20px; }
+    .group-btn {
+      padding: 7px 14px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;
+      font-size: 11px; font-weight: 600; color: #555; margin-left: -1px;
+    }
+    .group-btn.active { background: #edf7ed; color: #3c763d; border-color: #5cb85c; z-index: 1; }
+
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #eee; }
+    th { font-size: 12px; color: #555; font-weight: 600; background: #fafafa; }
+    .badge { padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+    .badge-active { background: #e8f5e9; color: #2e7d32; }
+    .badge-inactive { background: #fdecea; color: #c62828; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .step-box { border: 1px solid #eee; padding: 16px; border-radius: 4px; background: #fcfcfc; }
+    .step-num {
+      display: inline-block; width: 20px; height: 20px; border-radius: 50%;
+      background: #444; color: #fff; text-align: center; line-height: 20px; font-size: 11px; margin-right: 6px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="logo-box">
+        <div class="logo-mark">A</div>
+        <div class="logo-text">
+          <strong>ADPLATFORM</strong>
+          <span>for publishers</span>
+        </div>
+      </div>
+
+      <div class="hide-btn" onclick="toggleSidebar()">
+        <span class="hide-text">HIDE MENU</span>
+        <span class="hide-arrow">&larr;</span>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-label">Platform</div>
+        <a class="nav-item active" onclick="showPage('dashboard', this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" onclick="showPage('statistics', this)">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Statistics</span>
+        </a>
+        <a class="nav-item" onclick="showPage('smartlinks', this)">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Smartlinks</span>
+        </a>
+        <a class="nav-item" onclick="showPage('websites', this)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Websites</span>
+        </a>
+        <a class="nav-item" onclick="showPage('codes-to-update', this)">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Codes to update</span>
+        </a>
+        <a class="nav-item" onclick="showPage('referrals', this)">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Referrals</span>
+        </a>
+        <a class="nav-item" onclick="showPage('faq', this)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>FAQ &amp; Case studies</span>
+        </a>
+
+        <div class="menu-label" style="margin-top:8px;">Personal Info</div>
+        <a class="nav-item" onclick="showPage('settings', this)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </a>
+        <a class="nav-item" onclick="showPage('payout-info', this)">
+          <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Payout information</span>
+        </a>
+        <a class="nav-item" onclick="showPage('payouts', this)">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Payouts</span>
+        </a>
+      </div>
+
+      <div class="divider"></div>
+
+      <a class="nav-item" onclick="showPage('freebies', this)">
+        <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        <span>Freebies &amp; bonuses</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      AdPlatform Network<br />
+      All rights reserved &copy; 2013-2026<br />
+      <a href="#" onclick="event.preventDefault(); alert('Terms for Publishers page');">Terms for Publishers</a><br />
+      <a href="#" onclick="event.preventDefault(); alert('Privacy Policy page');">Privacy Policy</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <button class="btn-outline" onclick="showPage('websites')">ADD WEBSITE</button>
+      <div class="balance">Balance: <strong>$ 0.00</strong></div>
+      <div class="user-pill">
+        <div class="avatar">U</div>
+        <div>
+          <div style="font-weight:600;">username</div>
+          <div style="font-size:10px;color:#888;">PUBLISHER</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 1. DASHBOARD -->
+      <section id="dashboard" class="page active">
+        <div class="card">
+          <div class="tabs">
+            <div class="tab active" onclick="switchDashTab(this, 'smartlink-tab')">EARN WITH A SMARTLINK</div>
+            <div class="tab" onclick="switchDashTab(this, 'website-tab')">MONETIZE YOUR WEBSITE</div>
+          </div>
+          <div id="smartlink-tab">
+            <h3 style="margin-bottom:10px;">Start Earning with a Smartlink</h3>
+            <p style="color:#555; margin-bottom:14px;">Copy your active Smartlink and place it on websites, landing pages, or social media posts.</p>
+            <button class="btn-green" onclick="showPage('smartlinks')">GO TO SMARTLINKS</button>
+          </div>
+          <div id="website-tab" style="display:none;">
+            <h3 style="margin-bottom:10px;">Monetize Your Website</h3>
+            <p style="color:#555; margin-bottom:14px;">Add your domain, generate an ad unit code, and paste it into your website HTML.</p>
+            <button class="btn-green" onclick="showPage('websites')">GO TO WEBSITES</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. STATISTICS -->
+      <section id="statistics" class="page">
+        <h2 class="page-title">Statistics</h2>
+        <div class="card">
+          <div class="filters-grid">
+            <div class="field"><label>Date range &amp; Time zone</label><input type="text" value="2026/01/01 - 2026/01/07 (GMT+00:00)" /></div>
+            <div class="field"><label>Country</label><select><option>All countries</option></select></div>
+            <div class="field"><label>Domain</label><select><option>All Domains</option></select></div>
+            <div class="field"><label>Placement</label><select><option>All Placements</option></select></div>
+          </div>
+          <button class="btn-dark">APPLY</button>
+
+          <div class="group-bar">
+            <button class="group-btn active" onclick="setGroup(this)">DATE</button>
+            <button class="group-btn" onclick="setGroup(this)">DOMAIN</button>
+            <button class="group-btn" onclick="setGroup(this)">PLACEMENT</button>
+            <button class="group-btn" onclick="setGroup(this)">COUNTRY</button>
+            <button class="group-btn" onclick="setGroup(this)">DEVICE FORMAT</button>
+            <button class="group-btn" onclick="setGroup(this)">OPERATING SYSTEM</button>
+            <button class="group-btn" onclick="setGroup(this)">BROWSER</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>CPM</th><th>Revenue</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2026/01/07</td><td>120</td><td>4</td><td>3.3%</td><td>$0.50</td><td>$0.06</td></tr>
+              <tr><td>2026/01/06</td><td>85</td><td>2</td><td>2.3%</td><td>$0.40</td><td>$0.03</td></tr>
+              <tr style="font-weight:700;"><td>Total</td><td>205</td><td>6</td><td>2.9%</td><td>$0.45</td><td>$0.09</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. SMARTLINKS -->
+      <section id="smartlinks" class="page">
+        <h2 class="page-title">Smartlinks</h2>
+        <div class="card">
+          <div class="steps-grid">
+            <div class="step-box"><span class="step-num">1</span><strong>Create Smartlink</strong><p style="margin-top:6px;color:#666;">Click ADD SMARTLINK below to generate a link.</p></div>
+            <div class="step-box"><span class="step-num">2</span><strong>Add the Link anywhere</strong><p style="margin-top:6px;color:#666;">Paste it in social media posts or websites.</p></div>
+            <div class="step-box"><span class="step-num">3</span><strong>Track and make changes</strong><p style="margin-top:6px;color:#666;">Monitor statistics or edit link settings.</p></div>
+          </div>
+          <div style="text-align:right; margin-top:16px;">
+            <button class="btn-green" onclick="alert('Create Smartlink modal')">ADD SMARTLINK</button>
+          </div>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Name</th><th>ID</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Smartlink_2</td><td>100234</td><td><span class="badge badge-active">Active</span></td><td><button class="btn-outline">COPY LINK</button></td></tr>
+              <tr><td>Smartlink_1</td><td>100233</td><td><span class="badge badge-inactive">Inactive</span></td><td><button class="btn-outline">REACTIVATE</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. WEBSITES -->
+      <section id="websites" class="page">
+        <h2 class="page-title">Websites</h2>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <input type="text" placeholder="Website search..." style="padding:7px 12px; border:1px solid #ddd; border-radius:3px; width:240px;" />
+            <button class="btn-green">ADD WEBSITE</button>
+          </div>
+          <table>
+            <thead><tr><th>Website</th><th>Ad Unit</th><th>ID</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>example-blog.com</td><td>3 Ad Units</td><td>500120</td><td><span class="badge badge-active">Approved</span></td></tr>
+              <tr><td>demo-site.net</td><td>1 Ad Unit</td><td>500121</td><td><span class="badge badge-active">Approved</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. CODES TO UPDATE -->
+      <section id="codes-to-update" class="page">
+        <h2 class="page-title">Codes to update</h2>
+        <div class="card">
+          <p style="color:#666;">All your ad unit codes are up to date. No pending updates right now.</p>
+        </div>
+      </section>
+
+      <!-- 6. REFERRALS -->
+      <section id="referrals" class="page">
+        <h2 class="page-title">Referrals</h2>
+        <div class="card">
+          <h4 style="margin-bottom:8px;">Your referral link</h4>
+          <div style="display:flex; gap:10px; max-width:520px;">
+            <input type="text" readonly value="https://your-domain.vercel.app/?ref=12345" style="flex:1; padding:8px 10px; border:1px solid #ddd; border-radius:3px;" />
+            <button class="btn-green" onclick="alert('Referral link copied!')">COPY LINK</button>
+          </div>
+          <p style="color:#777; margin-top:12px;">Invite publishers and earn 5% referral commission on their earnings.</p>
+        </div>
+      </section>
+
+      <!-- 7. FAQ & CASE STUDIES -->
+      <section id="faq" class="page">
+        <h2 class="page-title">FAQ &amp; Case studies</h2>
+        <div class="card">
+          <h4 style="margin-bottom:8px;">Frequently Asked Questions</h4>
+          <p style="color:#555; margin-bottom:10px;"><strong>1. How do I get started?</strong> Add a website or create a Smartlink to start receiving traffic.</p>
+          <p style="color:#555;"><strong>2. When are payouts processed?</strong> Once you reach the minimum payout threshold, payments are processed on schedule.</p>
+        </div>
+      </section>
+
+      <!-- 8. SETTINGS -->
+      <section id="settings" class="page">
+        <h2 class="page-title">Settings</h2>
+        <div class="card" style="max-width:500px;">
+          <div class="field" style="margin-bottom:12px;"><label>Username</label><input type="text" value="username" /></div>
+          <div class="field" style="margin-bottom:12px;"><label>Email</label><input type="email" value="user@example.com" /></div>
+          <div class="field" style="margin-bottom:16px;"><label>New Password</label><input type="password" placeholder="••••••••" /></div>
+          <button class="btn-green" onclick="alert('Settings saved!')">SAVE CHANGES</button>
+        </div>
+      </section>
+
+      <!-- 9. PAYOUT INFORMATION -->
+      <section id="payout-info" class="page">
+        <h2 class="page-title">Payout information</h2>
+        <div class="card" style="max-width:520px;">
+          <div class="field" style="margin-bottom:12px;">
+            <label>Preferred Payout Method</label>
+            <select>
+              <option>Bank Transfer</option>
+              <option>PayPal</option>
+              <option>USDT (TRC20)</option>
+              <option>WebMoney</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:16px;">
+            <label>Account / Wallet Details</label>
+            <input type="text" placeholder="Enter your account or wallet address" />
+          </div>
+          <button class="btn-green" onclick="alert('Payout information updated!')">UPDATE METHOD</button>
+        </div>
+      </section>
+
+      <!-- 10. PAYOUTS -->
+      <section id="payouts" class="page">
+        <h2 class="page-title">Payouts</h2>
+        <div class="card">
+          <h4 style="margin-bottom:12px;">Your method</h4>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px;">
+            <div><span style="color:#888;">Method</span><br /><strong>Payment Method</strong></div>
+            <div><span style="color:#888;">Your minimum payout</span><br /><strong>$5.00</strong></div>
+            <div><span style="color:#888;">Processing time</span><br /><strong>1-2 business days</strong></div>
+            <div><span style="color:#888;">Fee</span><br /><strong>2.00%</strong></div>
+            <div><span style="color:#888;">Schedule</span><br /><strong>Up to 2 times a month</strong></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="margin-bottom:12px;">Payout history</h4>
+          <table>
+            <thead><tr><th>Date</th><th>Amount</th><th>Fee</th><th>Method</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>2026/01/02</td><td>$5.00</td><td>$0.10</td><td>Payment Method</td><td>Paid</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11. FREEBIES & BONUSES -->
+      <section id="freebies" class="page">
+        <h2 class="page-title">Freebies &amp; bonuses</h2>
+        <div class="card">
+          <h4 style="margin-bottom:8px;">Partner Offers &amp; Promo Codes</h4>
+          <p style="color:#555;">Explore exclusive tools, landing page templates, and bonus offers available for publishers.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  function showPage(pageId, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+  }
+
+  function switchDashTab(el, tabId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('smartlink-tab').style.display = tabId === 'smartlink-tab' ? 'block' : 'none';
+    document.getElementById('website-tab').style.display = tabId === 'website-tab' ? 'block' : 'none';
+  }
+
+  function setGroup(el) {
+    document.querySelectorAll('.group-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>
